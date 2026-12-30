@@ -17,8 +17,8 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Docker Compose smoke test
         run: |
-          docker compose up --build -d
-          curl --retry 12 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8080/healthz
+          docker compose up --build -d --wait --wait-timeout 90 || { docker compose logs; exit 1; }
+          curl -fsS http://127.0.0.1:8080/healthz
           curl -fsS http://127.0.0.1:8080/src/station.js -o /dev/null
           docker compose down
       - name: Chromium
