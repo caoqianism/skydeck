@@ -1,0 +1,9 @@
+*
+!index.html
+!manifest.json
+!config.js
+!server.py
+!src/
+!assets/
+**/*.local.js
+**/.DS_Store

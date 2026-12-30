@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#033c3a" />
+    <title>SkyDeck · Jet Age</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./assets/badge.svg" />
+    <link rel="stylesheet" href="./src/deck.css" />
+    <link rel="stylesheet" href="./src/panels.css" />
+    <link rel="stylesheet" href="./src/station.css" />
+  </head>
+  <body>
+    <svg class="grain" aria-hidden="true">
+      <filter id="g">
+        <feTurbulence type="fractalNoise" baseFrequency="0.76" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0.28" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#g)" />
+    </svg>
+
+    <div id="deck">
+      <header>
+        <button
+          class="brand"
+          onclick="prefs()"
+          aria-label="Display and radio settings"
+          title="Display &amp; radio settings"
+        >
+          <svg viewBox="0 0 85 60">
+            <circle cx="31" cy="30" r="26" fill="#ef511d" stroke="currentColor" stroke-width="4" />
+            <path d="M9 35Q22 23 35 23H83L69 30H22L16 34H66L58 38H16Z" fill="currentColor" />
+            <path fill="currentColor" d="M25 40H54L48 44H34Z" />
+          </svg>
+          <span id="station-brand">SKYDECK</span>
+        </button>
+        <span id="wx-bar">YIW　WX</span>
+        <button id="feed" onclick="prefs()" title="Data source">DEMO</button>
+        <button id="clock-big" title="Fullscreen" onclick="toggleFullscreen()">--:--:--</button>
+        <button id="bat-pill" title="Display settings" onclick="prefs()">
+          <i><b id="bat-fill"></b></i>
+          <span id="bat-txt">—</span>
+        </button>
+      </header>
+
+      <div class="panel sf-wrap" id="sf-wrap">
+        <div class="sf-top">
+          <div>
+            <div class="sf-title">FLIGHT BOARD</div>
+            <div class="sf-sub" id="sf-sub">AIR TRAFFIC · Select a flight to track</div>
+          </div>
+          <button class="mkey on-a" onclick="toggleSplitFlap()">← RADAR</button>
+        </div>
+        <div class="sf-head">
+          <span>AIR</span>
+          <span>CALLSIGN</span>
+          <span>ROUTE</span>
+          <span>TYPE</span>
+          <span>ALT</span>
+          <span>DIST</span>
+          <span>STATUS</span>
+        </div>
+        <div class="sf-rows" id="sf-rows"></div>
+      </div>
+
+      <div id="main-grid">
+        <section id="radar-shell">
+          <canvas
+            id="radar"
+            aria-label="Flight radar. Select a flight from the traffic list for details."
+          ></canvas>
+          <div id="cap-toast" role="status" class="cap-toast"></div>
+          <div class="live-alert" id="live-alert">
+            <span id="live-alert-txt"></span>
+            <button onclick="ackCurrentAlert()">MUTE 5 MIN</button>
+          </div>
+          <div id="sat">
+            <button onclick="openDroneLog()">
+              <i data-i="log"></i>
+              <span id="rid-pill">RID · STANDBY</span>
+            </button>
+            <button onclick="orbit()">
+              <i data-i="sat"></i>
+              CSS
+              <b id="orb-css">--:--</b>
+              　 ISS
+              <b id="orb-iss">--:--</b>
+            </button>
+          </div>
+        </section>
+        <div id="right">
+          <section id="hero-card">
+            <div
+              id="picture"
+              role="button"
+              tabindex="0"
+              aria-label="Change aircraft view"
+              onclick="cycleArt()"
+              onkeydown="if (event.key === 'Enter') cycleArt();"
+            >
+              <div id="poster"></div>
+              <img alt="" id="ac-photo" />
+              <canvas id="ac-3d"></canvas>
+              <span id="p-credit"></span>
+              <span id="p-reg" hidden></span>
+            </div>
+            <div id="identity">
+              <button onclick="openCurrentDetail()" id="details">
+                <b id="call">SCANNING</b>
+                <b id="model"></b>
+                <b id="reg"></b>
+              </button>
+              <div id="views">
+                <button class="chosen" onclick="mode('art')">ART</button>
+                <button onclick="mode('photo')">PHOTO</button>
+                <button onclick="mode('3d')">3D</button>
+              </div>
+            </div>
+            <button id="route" onclick="openCurrentDetail()">
+              <span>
+                <b id="from">---</b>
+                <em id="org">ORIGIN</em>
+              </span>
+              <svg viewBox="0 0 42 30">
+                <path fill="currentColor" d="M1 11H26L18 3H28L41 15 28 27H18L26 19H1Z" />
+              </svg>
+              <span>
+                <b id="to">---</b>
+                <em id="dst">DESTINATION</em>
+              </span>
+              <span id="phase">
+                <strong id="status">SCANNING</strong>
+                <svg viewBox="0 0 74 27">
+                  <path
+                    fill="currentColor"
+                    d="M0 26l9-10 11-2-7 12zm19 0 8-14 12-3-5 17zm21 0 6-19 12-3-4 22zm19 0 5-23 10-3v26z"
+                  />
+                </svg>
+              </span>
+            </button>
+            <button id="readouts" onclick="openCurrentDetail()">
+              <span id="journey">
+                <i data-i="plane"></i>
+                <span><b id="fill"></b></span>
+              </span>
+              <span id="metrics">
+                <span>
+                  ALT
+                  <b id="alt">—</b>
+                </span>
+                <span>
+                  SPD
+                  <b id="spd">—</b>
+                </span>
+                <span>
+                  DIST
+                  <b id="dist">—</b>
+                </span>
+                <span>
+                  ELEV
+                  <b id="elev">—</b>
+                </span>
+              </span>
+            </button>
+          </section>
+          <section id="receiver">
+            <button id="antenna" onclick="prefs()" aria-label="Tune radio">
+              <svg viewBox="0 0 70 100" fill="none" stroke="currentColor" stroke-width="4">
+                <path
+                  d="M11 10Q-5 28 11 47M20 15Q10 28 20 41M28 20Q22 28 28 36M59 10Q75 28 59 47M50 15Q60 28 50 41M42 20Q48 28 42 36M16 95L35 30 54 95 24 73 43 61 29 53 41 50M16 95L46 73 27 61 40 53"
+                />
+                <circle cx="35" cy="28" fill="currentColor" r="3" />
+              </svg>
+            </button>
+            <div id="freq">
+              <button id="btn-tts" onclick="toggleTTS()" title="Toggle tower voice">TOWER</button>
+              <button id="tune" onclick="prefs()">118.45 MHz</button>
+              <canvas id="vu" width="120" height="16"></canvas>
+            </div>
+            <div id="sound">
+              <button id="soundKey" onclick="silence()" aria-label="Mute radio">
+                <i data-i="speaker"></i>
+              </button>
+              <input id="gain" type="range" min="0" max="100" value="65" aria-label="Volume" />
+            </div>
+            <button id="btn-ch-vhhh" onclick="toggleChannel('vhhh')">HK ATC</button>
+          </section>
+          <section id="traffic"><div id="flist"></div></section>
+        </div>
+      </div>
+      <footer>
+        <span>RANGE</span>
+        <div id="rng-grp">
+          <button data-r="2">2</button>
+          <button data-r="5">5</button>
+          <button data-r="25">25</button>
+          <button data-r="45" class="on-g">45</button>
+          <button data-r="90">90 KM</button>
+        </div>
+        <u></u>
+        <button id="btn-rain" onclick="toggleRain()">
+          <i data-i="wx"></i>
+          WX
+        </button>
+        <button id="btn-hist" onclick="toggleHistTrails()">
+          <i data-i="trails"></i>
+          TRAILS
+        </button>
+        <button onclick="openDroneLog()">
+          <i data-i="log"></i>
+          RID LOG
+        </button>
+        <u></u>
+        <button id="btn-sf" onclick="toggleSplitFlap()">
+          <i data-i="board"></i>
+          BOARD
+        </button>
+        <button id="btn-cards" onclick="openCards()">
+          <i data-i="cards"></i>
+          CARDS
+        </button>
+        <button onclick="openWorld()">
+          <i data-i="routes"></i>
+          ROUTES
+        </button>
+        <button onclick="openReport()">
+          <i data-i="report"></i>
+          REPORT
+        </button>
+      </footer>
+    </div>
+    <dialog id="config">
+      <div>
+        <h2 id="station-title">SKYDECK</h2>
+        <button onclick="this.closest('dialog').close()">CLOSE ×</button>
+      </div>
+      <p id="date-txt"></p>
+      <div><button id="configure" type="button">STATION SETUP　↗</button></div>
+      <div>
+        <button id="btn-fs" onclick="toggleFullscreen()">FULLSCREEN</button>
+        <button id="btn-night" onclick="toggleNight()">NIGHT</button>
+        <button
+          onclick="
+            $('config').close();
+            enterIdleSS(event);
+          "
+        >
+          STANDBY
+        </button>
+      </div>
+      <div>
+        <button id="dim" onclick="dimSwitch()">AUTO DIM · 3 MIN</button>
+        <button
+          id="btn-rid"
+          class="on-g"
+          onclick="
+            toggleRid();
+            syncRid();
+          "
+        >
+          RID SCAN
+        </button>
+        <button onclick="orbit()">ORBIT</button>
+      </div>
+      <p id="comms-lbl">RADIO　 /　 SELECT A CHANNEL</p>
+      <div>
+        <button id="voice" onclick="toggleTTS()">VOICE</button>
+        <button id="hk" onclick="toggleChannel('vhhh')">HK ATC</button>
+        <button id="btn-ch-krcu" onclick="toggleChannel('krcu')">KRCU</button>
+        <button id="btn-ch-kezs" onclick="toggleChannel('kezs')">K103</button>
+        <button id="btn-ch-kzim" onclick="toggleChannel('kzim')">KZIM</button>
+      </div>
+      <p id="atc-txt">Tap TOWER for spoken alerts. Tap the clock for fullscreen.</p>
+      <p id="counts"></p>
+      <p id="demo-note" hidden>DEMO · Simulated traffic. Photos and radio require a full live server.</p>
+      <span hidden id="card-cnt"></span>
+    </dialog>
+    <dialog id="orbits">
+      <div>
+        <h2>ORBITAL PASSES</h2>
+        <button onclick="$('orbits').close()">CLOSE ×</button>
+      </div>
+      <section id="passes"></section>
+    </dialog>
+
+    <div
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      id="cards-modal"
+      onclick="if (event.target === this) closeCards();"
+    >
+      <div class="panel modal-box">
+        <div class="m-hdr">
+          <div>
+            <div class="sf-title">SKYCARDS</div>
+            <div class="m-stats" id="m-stats">Loading</div>
+          </div>
+          <div class="m-tabs" id="m-tabs">
+            <button class="mkey on-g" id="btn-cm-grp" onclick="setCardMode('GROUP')">BY TYPE</button>
+            <button class="mkey" id="btn-cm-all" onclick="setCardMode('ALL')">ALL AIRCRAFT</button>
+            <button class="mkey on-g" data-rf="ALL" onclick="setCardFilter('ALL', this)">ALL</button>
+            <button class="mkey" data-rf="SSR" onclick="setCardFilter('SSR', this)">SSR</button>
+            <button class="mkey" data-rf="SR" onclick="setCardFilter('SR', this)">SR</button>
+            <button class="mkey" data-rf="R" onclick="setCardFilter('R', this)">R</button>
+            <button class="mkey on-a" onclick="closeCards()">CLOSE ×</button>
+          </div>
+        </div>
+        <div class="card-grid" id="card-grid"></div>
+        <div class="m-pager" id="m-pager"></div>
+      </div>
+    </div>
+
+    <div
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      id="world-modal"
+      onclick="if (event.target === this) closeWorld();"
+    >
+      <div class="panel modal-box">
+        <div class="m-hdr">
+          <div>
+            <div class="sf-title">ROUTE ATLAS</div>
+            <div class="m-stats" id="world-stats">Loading routes…</div>
+          </div>
+          <button class="mkey on-a" onclick="closeWorld()">CLOSE ×</button>
+        </div>
+        <div class="world-c-wrap"><canvas id="world-c"></canvas></div>
+        <div class="world-pills" id="world-pills"></div>
+      </div>
+    </div>
+
+    <div
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      id="det-modal"
+      onclick="if (event.target === this) closeDetail();"
+    >
+      <div class="panel det-box" id="det-body"></div>
+    </div>
+
+    <div
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      id="rep-modal"
+      onclick="if (event.target === this) closeReport();"
+    >
+      <div class="panel modal-box" style="height: auto; max-height: 84vh">
+        <div class="m-hdr">
+          <div>
+            <div class="sf-title">AIRSPACE REPORT</div>
+            <div class="m-stats" id="rep-day">Loading…</div>
+          </div>
+          <button class="mkey on-a" onclick="closeReport()">CLOSE ×</button>
+        </div>
+        <div class="stat-grid" id="rep-cards"></div>
+        <div style="font-size: 12px; color: var(--mut); margin-top: 4px">LEADING AIRLINES</div>
+        <div id="rep-airlines" style="display: flex; flex-wrap: wrap; gap: 8px"></div>
+      </div>
+    </div>
+
+    <div
+      class="modal-bg"
+      role="dialog"
+      aria-modal="true"
+      id="dlog-modal"
+      onclick="if (event.target === this) closeDroneLog();"
+    >
+      <div class="panel modal-box" style="height: min(680px, 86vh)">
+        <div class="m-hdr">
+          <div>
+            <div class="sf-title">REMOTE ID LOG</div>
+            <div class="m-stats" id="dlog-stats">Loading…</div>
+          </div>
+          <div class="btn-grp">
+            <button class="mkey on-g" onclick="openDroneLog()">REFRESH</button>
+            <button class="mkey on-a" onclick="closeDroneLog()">CLOSE ×</button>
+          </div>
+        </div>
+        <div class="dlog-list" id="dlog-list"></div>
+      </div>
+    </div>
+
+    <div class="storm-ov" role="alertdialog" aria-label="Airspace alert" id="storm-ov">
+      <canvas id="storm-c"></canvas>
+      <div class="storm-card win" id="storm-card"></div>
+    </div>
+
+    <div class="idle-ss" id="idle-ss" onclick="exitIdleSS()">
+      <canvas id="idle-c"></canvas>
+    </div>
+
+    <audio id="tower-audio" playsinline preload="none"></audio>
+    <audio id="vhhh-audio" playsinline preload="none"></audio>
+
+    <dialog id="station-dialog" aria-labelledby="setup-label">
+      <div>
+        <h2 id="setup-label">SKYDECK　/　STATION SETUP</h2>
+        <button onclick="this.closest('dialog').close()" aria-label="Close setup">CLOSE ×</button>
+      </div>
+      <form id="station-form">
+        <div class="station-cols">
+          <section>
+            <h3>01　Observation point</h3>
+            <div class="pair">
+              <label>
+                City preset
+                <select name="city">
+                  <option value="-1">Custom</option>
+                </select>
+              </label>
+              <button type="button" id="locate">Use my location</button>
+            </div>
+            <div class="pair place">
+              <label>
+                Station name
+                <input name="name" maxlength="24" required />
+              </label>
+              <label>
+                Code
+                <input name="code" required pattern="[A-Za-z0-9]{2,4}" maxlength="4" />
+              </label>
+            </div>
+            <div class="pair">
+              <label>
+                Latitude
+                <input name="latitude" type="number" required step="any" min="-90" max="90" />
+              </label>
+              <label>
+                Longitude
+                <input name="longitude" type="number" required step="any" min="-180" max="180" />
+              </label>
+            </div>
+            <div class="pair place">
+              <label>
+                Time zone
+                <input name="zone" list="zones" required />
+                <datalist id="zones"></datalist>
+              </label>
+              <label>
+                Alt · m
+                <input type="number" name="elevation" min="-500" max="9000" step="any" required />
+              </label>
+            </div>
+            <h3>02　Traffic source</h3>
+            <select name="mode" aria-label="Traffic source">
+              <option value="demo">Offline demo</option>
+            </select>
+            <p id="source-note"></p>
+          </section>
+          <section>
+            <h3>03　Window view</h3>
+            <svg id="compass" viewBox="0 0 200 200" aria-label="Window direction relative to true north">
+              <g fill="none" stroke="currentColor">
+                <circle cx="100" cy="100" r="76" />
+                <circle cx="100" cy="100" r="72" stroke-width="5" stroke-dasharray="1.1 5.183" />
+                <circle cx="100" cy="100" r="50" opacity=".5" />
+                <circle cx="100" cy="100" r="24" opacity=".5" />
+                <path d="M24 100h152M100 24v152" opacity=".6" />
+              </g>
+              <path id="sector" stroke="#cc4519" fill="#ff895c88" />
+              <path
+                id="needle"
+                d="M100 100V29m-6 9 6-10 6 10"
+                fill="none"
+                stroke="#cf4414"
+                stroke-width="2"
+              />
+              <circle cx="100" cy="100" r="5" fill="#ec511e" stroke="#fff4dc" />
+              <g fill="currentColor" text-anchor="middle">
+                <text x="100" y="17">N</text>
+                <text x="188" y="105">E</text>
+                <text x="100" y="194">S</text>
+                <text x="12" y="105">W</text>
+              </g>
+            </svg>
+            <label>
+              Facing · true north
+              <output id="bearing-out"></output>
+              <input type="range" name="bearing" min="0" max="359.5" step="0.5" />
+            </label>
+            <label>
+              Field of view
+              <output id="width-out"></output>
+              <input type="range" name="width" min="10" max="180" />
+            </label>
+          </section>
+        </div>
+        <p id="setup-error" role="status"></p>
+        <div class="setup-actions">
+          <button id="start-demo" type="button">Yiwu demo</button>
+          <button type="submit">Save &amp; start →</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="./config.js"></script>
+    <script src="./src/station.js"></script>
+    <script src="./src/land.js"></script>
+    <script src="./src/receiver.js"></script>
+    <script src="./src/demo.js"></script>
+    <script src="./src/core.js"></script>
+    <script src="./src/chart.js"></script>
+    <script src="./src/alerts.js"></script>
+    <script src="./src/devices.js"></script>
+    <script src="./src/standby.js"></script>
+    <script src="./src/collection.js"></script>
+    <script src="./src/atlas.js"></script>
+    <script src="./src/detail.js"></script>
+    <script src="./src/media.js"></script>
+    <script src="./src/traffic.js"></script>
+  </body>
+</html>

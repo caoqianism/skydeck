@@ -1,0 +1,164 @@
+#station-dialog {
+  width: min(870px, 95vw);
+  font:
+    600 clamp(15px, 1.3vw, 18px)/1.15 Jet,
+    sans-serif;
+  padding: 0;
+  background: var(--paper);
+  max-height: 94dvh;
+}
+#station-dialog > div:first-child {
+  margin: 0;
+  padding: 18px 24px 14px;
+  flex-wrap: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+#station-dialog h2 {
+  font-size: clamp(17px, 2.1vw, 28px) !important;
+}
+#station-dialog h3 {
+  font: 850 1.14em Jet;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.85em;
+}
+#station-dialog .pair + h3 {
+  margin-top: 1.2em;
+}
+.station-cols {
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  gap: 26px;
+  padding: 24px 26px 0;
+}
+.station-cols section {
+  min-width: 0;
+}
+.station-cols section + section {
+  border-radius: 9px;
+  padding: 18px;
+  background:
+    repeating-linear-gradient(0deg, #1355450b 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, #1355450b 0 1px, transparent 1px 24px), #c0e6cf;
+  border: 1.5px solid;
+}
+#station-dialog label {
+  display: block;
+  min-width: 0;
+}
+#station-dialog .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 11px;
+}
+#station-dialog .place {
+  grid-template-columns: 2fr 1fr;
+}
+#station-dialog :is(input:not([type='range']), select),
+#station-dialog #locate {
+  appearance: auto;
+  display: block;
+  margin-top: 3px;
+  font:
+    650 16px Jet,
+    Arial;
+  color: var(--ink);
+  border: 1.3px solid var(--ink);
+  background: #fffaf0;
+  border-radius: 6px;
+  height: 39px;
+  width: 100%;
+  padding: 5px 7px 2px;
+  min-width: 0;
+}
+#station-dialog #locate {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 750;
+}
+#station-dialog :is(input, select):focus-visible {
+  outline: 3px solid var(--accent);
+}
+#station-dialog #compass {
+  display: block;
+  margin: -6px auto 12px;
+  width: min(90%, 31vh, 265px);
+  cursor: crosshair;
+  font: 850 15px Jet;
+}
+#station-dialog input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  accent-color: #bf3e16;
+  height: 23px;
+}
+#station-dialog output {
+  float: right;
+  font-weight: 850;
+}
+#station-dialog p {
+  font: 550 0.94em/1.18 Jet;
+  margin: 0.65em 0 0;
+}
+#station-dialog #setup-error {
+  margin: 6px 26px;
+  color: var(--amber);
+}
+#station-dialog .setup-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  margin: 15px 26px 20px;
+  border-top: 1px solid;
+  padding-top: 16px;
+}
+#station-dialog .setup-actions button {
+  flex: 0 1 auto;
+  text-transform: uppercase;
+  font-size: 16px;
+  padding: 14px 20px 11px;
+}
+#station-dialog button[type='submit'] {
+  background: #bb3913;
+  color: #fff9e7;
+  border-color: #bb3913;
+}
+#configure {
+  background: var(--mint);
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .station-cols {
+    grid-template-columns: 1fr;
+    padding: 16px 14px 0;
+    gap: 14px;
+  }
+  #station-dialog > div:first-child {
+    padding: 12px 14px;
+  }
+  #station-dialog .setup-actions {
+    margin: 0;
+    padding: 10px 14px;
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+  }
+  #station-dialog .setup-actions button {
+    font-size: 13px;
+    padding: 12px;
+  }
+  #station-dialog #setup-error {
+    margin: 10px 14px;
+  }
+  #station-dialog #compass {
+    width: 180px;
+  }
+  #station-dialog #locate {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "SkyDeck · Flight Radar",
+  "short_name": "SkyDeck",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff2d6",
+  "theme_color": "#023c3c",
+  "icons": [
+    {
+      "src": "./assets/badge.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

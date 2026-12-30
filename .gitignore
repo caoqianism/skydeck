@@ -1,0 +1,15 @@
+.DS_Store
+screenshots/
+__pycache__/
+.env*
+*.local.js
+node_modules/
+.venv/
+*.log
+*.pem
+*.key
+*.zip
+.ruff_cache/
+*.pyc
+aircraft.json
+data/
